@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>01_MOD_Alta_Promocion | Oficialía de Partes - TFCA (ACOR)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        tfca: {
+                            black: '#161a1d',       // PANTONE Neutral Black C
+                            gray: '#98989A',        // PANTONE Cool Gray 7 C
+                            burgundy: '#9b2247',    // PANTONE 7420 C (Primario institucional)
+                            burgundyDark: '#611232',// PANTONE 7421 C (Oscuro / Hover / Header)
+                            green: '#1e5b4f',       // PANTONE 626 C (Validación / Radicación)
+                            greenDark: '#002f2a',   // PANTONE 627 C (Énfasis positivo)
+                            gold: '#a57f2c',        // PANTONE 1255 C (Acento institucional)
+                            goldLight: '#e6d194',   // PANTONE 7402 C (Fondos suaves / Badges)
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ocultar flechas de inputs numéricos para evitar cambios accidentales */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Animación suave para aparición de secciones dinámicas */
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-tfca-black font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <header class="bg-tfca-burgundyDark text-white shadow-md border-b-4 border-tfca-gold sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+                <div class="bg-tfca-burgundy/60 p-2.5 rounded-lg border border-tfca-goldLight/40 shrink-0">
+                    <i data-lucide="scale" class="w-6 h-6 text-tfca-goldLight"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold tracking-wider uppercase bg-tfca-goldLight text-tfca-black px-2 py-0.5 rounded">
+                            ACOR • TFCA
+                        </span>
+                        <span class="text-xs text-tfca-goldLight/90 font-mono">01_MOD_Alta_Promocion</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+                        Alta de Promoción - Oficialía de Partes
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Indicadores de Folio y Reloj del Sistema -->
+            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm bg-tfca-black/40 px-3.5 py-2 rounded-xl border border-tfca-gold/40">
+                <div class="flex items-center gap-2 pr-3 border-r border-white/20">
+                    <i data-lucide="hash" class="w-4 h-4 text-tfca-goldLight"></i>
+                    <div>
+                        <span class="text-tfca-goldLight/80 block text-[10px] uppercase tracking-wider">Folio Anual</span>
+                        <span id="header-folio" class="font-mono font-bold text-white">PENDIENTE (2026)</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4 text-tfca-goldLight"></i>
+                    <div>
+                        <span class="text-tfca-goldLight/80 block text-[10px] uppercase tracking-wider">Recepción Sistema</span>
+                        <span id="system-clock" class="font-mono font-medium text-white">--/--/---- --:--:--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL DEL FORMULARIO -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+        
+        <!-- Banner informativo de validación global (oculto por defecto) -->
+        <div id="global-alert" class="hidden mb-5 bg-red-50 border-l-4 border-red-600 p-4 rounded-r-xl shadow-sm fade-in">
+            <div class="flex items-start gap-3">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-600 shrink-0 mt-0.5"></i>
+                <div>
+                    <h3 class="text-sm font-bold text-red-800">Existen campos obligatorios pendientes o con errores</h3>
+                    <p id="global-alert-text" class="text-xs text-red-700 mt-1">Por favor revise los indicadores marcados en rojo antes de guardar el registro.</p>
+                </div>
+            </div>
+        </div>
+
+        <form id="promocion-form" novalidate class="space-y-6">
+
+            <!-- SECCIÓN A: METADATOS DE RECEPCIÓN Y CLASIFICACIÓN -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-tfca-burgundy text-white text-xs font-bold flex items-center justify-center">A</span>
+                        <h2 class="font-semibold text-slate-800 text-sm sm:text-base">Metadatos de Recepción y Clasificación</h2>
+                    </div>
+                    <span class="text-xs text-slate-500">Campos obligatorios (<span class="text-red-600 font-bold">*</span>)</span>
+                </div>
+
+                <div class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- Fecha del escrito -->
+                    <div>
+                        <label for="fecha-escrito" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Fecha del escrito <span class="text-red-600">*</span>
+                        </label>
+                        <input type="date" id="fecha-escrito" required
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy transition">
+                        <p id="err-fecha-escrito" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                    </div>
+
+                    <!-- Prioridad del asunto -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Prioridad del asunto <span class="text-red-600">*</span>
+                        </label>
+                        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="prioridad" value="Ordinario" class="peer sr-only" checked>
+                                <div class="text-center py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow-sm transition">
+                                    Ordinario
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="prioridad" value="Urgente" class="peer sr-only">
+                                <div class="text-center py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:shadow-sm transition flex items-center justify-center gap-1">
+                                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Urgente
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Materia Procesal -->
+                    <div>
+                        <label for="materia-procesal" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Materia Procesal <span class="text-red-600">*</span>
+                        </label>
+                        <select id="materia-procesal" required
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy transition">
+                            <option value="">Seleccione materia...</option>
+                            <option value="LABORAL">1. Demanda Laboral</option>
+                            <option value="SINDICATOS">2. Sindicatos</option>
+                            <option value="DEPENDENCIAS">3. Dependencias</option>
+                            <option value="DIVERSOS">4. Asuntos Diversos</option>
+                        </select>
+                        <p id="err-materia-procesal" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                    </div>
+
+                    <!-- Tipo de promoción (Dinámico) -->
+                    <div>
+                        <label for="tipo-promocion" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Tipo de promoción <span class="text-red-600">*</span>
+                        </label>
+                        <select id="tipo-promocion" disabled required
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy transition">
+                            <option value="">Seleccione primero materia...</option>
+                        </select>
+                        <p id="err-tipo-promocion" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN B: COMPORTAMIENTO DINÁMICO (VINCULACIÓN O APERTURA) -->
+            <section id="seccion-dinamica" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in">
+                <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-tfca-burgundy text-white text-xs font-bold flex items-center justify-center">B</span>
+                        <h2 id="titulo-seccion-b" class="font-semibold text-slate-800 text-sm sm:text-base">Vinculación o Apertura de Trámite</h2>
+                    </div>
+                    <span id="badge-flujo" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">
+                        Flujo Dinámico
+                    </span>
+                </div>
+
+                <div class="p-5 space-y-5">
+                    
+                    <!-- FLUJO A: TRÁMITE NUEVO (Solo Demanda Inicial despliega modalidad y partes) -->
+                    <div id="flujo-nuevo-container" class="hidden space-y-5 fade-in">
+                        
+                        <!-- Modalidad Procesal: Convenio Conciliador o Directo -->
+                        <div class="bg-tfca-goldLight/25 border border-tfca-gold/50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 bg-tfca-goldLight/60 text-tfca-burgundyDark rounded-lg mt-0.5">
+                                    <i data-lucide="handshake" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-tfca-black">Modalidad Procesal de Demanda Inicial</h3>
+                                    <p class="text-xs text-slate-700 mt-0.5">
+                                        Active esta opción si el escrito corresponde a un <strong>Convenio Conciliador</strong>; de lo contrario, se tramitará como juicio directo a Sala.
+                                    </p>
+                                </div>
+                            </div>
+                            <label class="inline-flex items-center cursor-pointer shrink-0 bg-white px-3.5 py-2 rounded-xl border border-tfca-gold shadow-sm">
+                                <input type="checkbox" id="toggle-convenio" class="sr-only peer">
+                                <div class="relative w-11 h-6 bg-tfca-gray/60 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-tfca-green"></div>
+                                <span id="label-convenio" class="ms-3 text-xs font-bold text-tfca-black uppercase">Juicio Directo</span>
+                            </label>
+                        </div>
+
+                        <!-- Sección Estructurada de Partes (Actor y Demandado) -->
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                    <i data-lucide="users" class="w-4 h-4 text-tfca-burgundy"></i>
+                                    Identificación Estructurada de Partes Procesales
+                                </h3>
+                                <span class="text-[11px] text-slate-500">Requerido para carátula y prevención de homonimias</span>
+                            </div>
+
+                            <!-- Datos del Actor -->
+                            <div>
+                                <p class="text-xs font-semibold text-tfca-burgundy mb-2">1. Parte Actora (Trabajador / Promovente)</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                    <div>
+                                        <label for="actor-nombre" class="block text-xs font-medium text-slate-700 mb-1">
+                                            Nombre(s) <span class="text-red-600">*</span>
+                                        </label>
+                                        <input type="text" id="actor-nombre" placeholder="Ej. JUAN CARLOS"
+                                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy">
+                                        <p id="err-actor-nombre" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                                    </div>
+                                    <div>
+                                        <label for="actor-paterno" class="block text-xs font-medium text-slate-700 mb-1">
+                                            Apellido Paterno <span class="text-red-600">*</span>
+                                        </label>
+                                        <input type="text" id="actor-paterno" placeholder="Ej. HERNÁNDEZ"
+                                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy">
+                                        <p id="err-actor-paterno" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                                    </div>
+                                    <div>
+                                        <label for="actor-materno" class="block text-xs font-medium text-slate-700 mb-1">
+                                            Apellido Materno <span class="text-red-600">*</span>
+                                        </label>
+                                        <input type="text" id="actor-materno" placeholder="Ej. LÓPEZ"
+                                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy">
+                                        <p id="err-actor-materno" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Datos del Demandado -->
+                            <div class="pt-2">
+                                <p class="text-xs font-semibold text-tfca-burgundy mb-2">2. Parte Demandada (Titular / Dependencia / Entidad)</p>
+                                <div>
+                                    <label for="demandado-catalogo" class="block text-xs font-medium text-slate-700 mb-1">
+                                        Dependencia o Entidad Demandada <span class="text-red-600">*</span>
+                                    </label>
+                                    <select id="demandado-catalogo"
+                                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy">
+                                        <option value="">Seleccione dependencia o entidad del catálogo oficial...</option>
+                                        <option value="SECRETARÍA DE EDUCACIÓN PÚBLICA (SEP)">SECRETARÍA DE EDUCACIÓN PÚBLICA (SEP)</option>
+                                        <option value="SECRETARÍA DE SALUD (SSA)">SECRETARÍA DE SALUD (SSA)</option>
+                                        <option value="SECRETARÍA DE HACIENDA Y CRÉDITO PÚBLICO (SHCP)">SECRETARÍA DE HACIENDA Y CRÉDITO PÚBLICO (SHCP)</option>
+                                        <option value="INSTITUTO DE SEGURIDAD Y SERVICIOS SOCIALES DE LOS TRABAJADORES DEL ESTADO (ISSSTE)">INSTITUTO DE SEGURIDAD Y SERVICIOS SOCIALES DE LOS TRABAJADORES DEL ESTADO (ISSSTE)</option>
+                                        <option value="GOBIERNO DE LA CIUDAD DE MÉXICO">GOBIERNO DE LA CIUDAD DE MÉXICO</option>
+                                        <option value="SECRETARÍA DE BIENESTAR">SECRETARÍA DE BIENESTAR</option>
+                                        <option value="SECRETARÍA DE INFRAESTRUCTURA, COMUNICACIONES Y TRANSPORTES (SICT)">SECRETARÍA DE INFRAESTRUCTURA, COMUNICACIONES Y TRANSPORTES (SICT)</option>
+                                        <option value="FISCALÍA GENERAL DE LA REPÚBLICA (FGR)">FISCALÍA GENERAL DE LA REPÚBLICA (FGR)</option>
+                                    </select>
+                                    <p id="err-demandado-catalogo" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FLUJO A ALTERNATIVO (Otros trámites nuevos sin partes laborales: Nuevo registro sindical, Alta dependencia, Solicitud) -->
+                    <div id="flujo-nuevo-simple" class="hidden bg-blue-50/70 border border-blue-200 rounded-xl p-4 flex items-center gap-3 fade-in">
+                        <i data-lucide="file-plus-2" class="w-5 h-5 text-blue-700 shrink-0"></i>
+                        <div class="text-xs text-blue-900">
+                            <span class="font-bold block">Apertura de Nuevo Registro / Expediente</span>
+                            El número de folio o expediente se asignará automáticamente al guardar. No se requiere capturar expediente previo.
+                        </div>
+                    </div>
+
+                    <!-- FLUJO B: TRÁMITE SUBSECUENTE (Expediente + Año + Vista Previa) -->
+                    <div id="flujo-subsecuente-container" class="hidden space-y-4 fade-in">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                            <!-- Número de Expediente -->
+                            <div class="md:col-span-3">
+                                <label for="num-expediente" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                                    Expediente <span class="text-red-600">*</span>
+                                </label>
+                                <div class="relative">
+                                    <input type="text" id="num-expediente" inputmode="numeric" placeholder="Ej. 1425"
+                                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy">
+                                    <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">#</span>
+                                </div>
+                                <p id="err-num-expediente" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                            </div>
+
+                            <!-- Año del Expediente -->
+                            <div class="md:col-span-3">
+                                <label for="anio-expediente" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                                    Año (YYYY) <span class="text-red-600">*</span>
+                                </label>
+                                <input type="text" id="anio-expediente" inputmode="numeric" maxlength="4" placeholder="Ej. 2024"
+                                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy">
+                                <p id="err-anio-expediente" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                            </div>
+
+                            <!-- Ejemplos rápidos para prueba en demo -->
+                            <div class="md:col-span-6 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600">
+                                <span class="font-semibold text-slate-700 block mb-1">Expedientes de prueba disponibles en demo:</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="cargarDemoExpediente('1425', '2024')" class="px-2.5 py-1 bg-white border border-slate-300 hover:border-tfca-burgundy rounded-lg font-mono text-[11px] font-semibold text-tfca-burgundy transition">
+                                        1425 / 2024 (2da Sala)
+                                    </button>
+                                    <button type="button" onclick="cargarDemoExpediente('890', '2023')" class="px-2.5 py-1 bg-white border border-slate-300 hover:border-tfca-burgundy rounded-lg font-mono text-[11px] font-semibold text-tfca-burgundy transition">
+                                        890 / 2023 (5ta Sala)
+                                    </button>
+                                    <button type="button" onclick="cargarDemoExpediente('310', '2025')" class="px-2.5 py-1 bg-white border border-slate-300 hover:border-tfca-burgundy rounded-lg font-mono text-[11px] font-semibold text-tfca-burgundy transition">
+                                        310 / 2025 (1ra Sala)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta de Vista Previa del Expediente en Tiempo Real -->
+                        <div id="tarjeta-expediente" class="hidden rounded-xl border-2 border-tfca-green/40 bg-tfca-green/5 p-4 fade-in">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-tfca-green/20">
+                                <div class="flex items-center gap-2">
+                                    <span class="p-1.5 bg-tfca-green text-white rounded-lg">
+                                        <i data-lucide="folder-check" class="w-4 h-4"></i>
+                                    </span>
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-tfca-greenDark block">Expediente Localizado en Base de Datos</span>
+                                        <h4 id="prev-exp-titulo" class="text-sm font-bold text-tfca-black font-mono">EXP. 1425/2024 • ID: TFCA-99812</h4>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="prev-exp-estatus" class="px-2.5 py-1 rounded-full text-xs font-bold bg-tfca-goldLight/60 text-tfca-black border border-tfca-gold">
+                                        EN INSTRUCCIÓN
+                                    </span>
+                                    <span id="prev-exp-sala" class="px-2.5 py-1 rounded-full text-xs font-bold bg-tfca-greenDark text-white">
+                                        2 - SEGUNDA SALA
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 text-xs">
+                                <div>
+                                    <span class="text-slate-500 font-semibold uppercase block">Parte Actora:</span>
+                                    <span id="prev-exp-actor" class="text-slate-900 font-bold text-sm">MARÍA ELENA GÓMEZ SÁNCHEZ</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 font-semibold uppercase block">Parte Demandada:</span>
+                                    <span id="prev-exp-demandado" class="text-slate-900 font-bold text-sm">SECRETARÍA DE EDUCACIÓN PÚBLICA (SEP)</span>
+                                </div>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-tfca-green/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span class="text-slate-600 flex items-center gap-1.5">
+                                    <i data-lucide="git-merge" class="w-4 h-4 text-tfca-burgundy"></i>
+                                    <span><strong>Ruta CORE-00:</strong> Ingresa primero a <strong>Oficialía de Partes</strong> para validación en Buzón de Turnos y posterior envío a su Sala de radicación (<strong id="prev-exp-sala-ruta" class="text-tfca-greenDark">2 - SEGUNDA SALA</strong>).</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Alerta si el expediente no existe -->
+                        <div id="tarjeta-expediente-no-encontrado" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3.5 flex items-center gap-3 fade-in">
+                            <i data-lucide="search-x" class="w-5 h-5 text-amber-600 shrink-0"></i>
+                            <div class="text-xs text-amber-900">
+                                <span class="font-bold">Expediente no encontrado en el padrón activo.</span> Verifique el número y año antes de continuar (en modo demo pruebe 1425/2024, 890/2023 o 310/2025, o ingrese cualquier número válido para simular registro histórico).
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECCIÓN C: PROMOVENTE Y ENRUTAMIENTO -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-tfca-burgundy text-white text-xs font-bold flex items-center justify-center">C</span>
+                    <h2 class="font-semibold text-slate-800 text-sm sm:text-base">Promovente y Enrutamiento (Turno)</h2>
+                </div>
+
+                <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Promovió -->
+                    <div>
+                        <label for="promovio" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Promovió (Calidad Jurídica) <span class="text-red-600">*</span>
+                        </label>
+                        <select id="promovio" required
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy transition">
+                            <option value="">Seleccione calidad del promovente...</option>
+                        </select>
+                        <p id="hint-promovio" class="text-[11px] text-slate-500 mt-1">Opciones filtradas según la materia y tipo de promoción.</p>
+                        <p id="err-promovio" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                    </div>
+
+                    <!-- Turno a (Con buscador integrado y salas ordenadas numéricamente) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="turno-a" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                                Turno a (Área Destino) <span class="text-red-600">*</span>
+                            </label>
+                            <span id="badge-turno-sugerido" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-tfca-green/15 text-tfca-greenDark border border-tfca-green/30">
+                                Sugerido por radicación
+                            </span>
+                        </div>
+                        
+                        <!-- Filtro rápido de búsqueda para Turno -->
+                        <div class="relative mb-2">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                            <input type="text" id="buscar-turno" placeholder="Filtrar sala o área (ej. Segunda, 18, Conciliadores...)"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-1.5 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-tfca-burgundy">
+                        </div>
+
+                        <select id="turno-a" required
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy transition">
+                            <option value="">Seleccione área destino válida...</option>
+                        </select>
+                        <p id="hint-turno" class="text-[11px] text-slate-500 mt-1">Catálogo depurado: excluye archivo muerto y áreas administrativas no aplicables.</p>
+                        <p id="err-turno-a" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN D: DESCRIPCIÓN DOCUMENTAL, ANEXOS Y PRIVACIDAD -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-tfca-burgundy text-white text-xs font-bold flex items-center justify-center">D</span>
+                    <h2 class="font-semibold text-slate-800 text-sm sm:text-base">Descripción Documental, Cotejo de Anexos y Privacidad</h2>
+                </div>
+
+                <div class="p-5 space-y-5">
+                    <!-- Contenido de la promoción (Catálogo estandarizado) -->
+                    <div>
+                        <label for="contenido-catalogo" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Contenido de la promoción (Acción solicitada) <span class="text-red-600">*</span>
+                        </label>
+                        <select id="contenido-catalogo" required
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy transition">
+                            <option value="">Seleccione el contenido estandarizado del escrito...</option>
+                            <option value="ESCRITO INICIAL DE DEMANDA">ESCRITO INICIAL DE DEMANDA</option>
+                            <option value="CONTESTACIÓN DE DEMANDA">CONTESTACIÓN DE DEMANDA</option>
+                            <option value="OFRECIMIENTO DE PRUEBAS">OFRECIMIENTO DE PRUEBAS</option>
+                            <option value="DESAHOGO DE VISTA / REQUERIMIENTO">DESAHOGO DE VISTA / REQUERIMIENTO</option>
+                            <option value="SOLICITUD DE EJECUCIÓN DE LAUDO">SOLICITUD DE EJECUCIÓN DE LAUDO</option>
+                            <option value="INTERPOSICIÓN DE DEMANDA DE AMPARO DIRECTO">INTERPOSICIÓN DE DEMANDA DE AMPARO DIRECTO</option>
+                            <option value="AUTORIZACIÓN DE APODERADOS Y DOMICILIO">AUTORIZACIÓN DE APODERADOS Y DOMICILIO</option>
+                            <option value="SOLICITUD DE COPIAS CERTIFICADAS">SOLICITUD DE COPIAS CERTIFICADAS</option>
+                            <option value="CONVENIO CONCILIATORIO PARA RATIFICACIÓN">CONVENIO CONCILIATORIO PARA RATIFICACIÓN</option>
+                            <option value="SOLICITUD DE REGISTRO / TOMA DE NOTA SINDICAL">SOLICITUD DE REGISTRO / TOMA DE NOTA SINDICAL</option>
+                            <option value="TRÁMITE ADMINISTRATIVO / OFICIO DE AUTORIDAD">TRÁMITE ADMINISTRATIVO / OFICIO DE AUTORIDAD</option>
+                        </select>
+                        <p id="err-contenido-catalogo" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                    </div>
+
+                    <!-- Anexos físicos + Contadores rápidos -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="lg:col-span-8">
+                            <label for="anexos" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Anexos físicos cotejados en ventanilla
+                            </label>
+                            <textarea id="anexos" rows="2" placeholder="Describa los documentos recibidos y revisados (ej. Original de poder notarial, 2 juegos de copias de traslado, acuse de recibo...)"
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy"></textarea>
+                        </div>
+
+                        <!-- Contadores numéricos rápidos -->
+                        <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="fojas-totales" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Fojas totales <span class="text-red-600">*</span>
+                                </label>
+                                <div class="flex items-center border border-slate-300 rounded-xl bg-white overflow-hidden">
+                                    <button type="button" onclick="ajustarContador('fojas-totales', -1)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">-</button>
+                                    <input type="number" id="fojas-totales" value="1" min="1"
+                                        class="w-full text-center text-sm font-mono font-bold text-slate-900 focus:outline-none">
+                                    <button type="button" onclick="ajustarContador('fojas-totales', 1)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">+</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="juegos-traslado" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Juegos traslado
+                                </label>
+                                <div class="flex items-center border border-slate-300 rounded-xl bg-white overflow-hidden">
+                                    <button type="button" onclick="ajustarContador('juegos-traslado', -1)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">-</button>
+                                    <input type="number" id="juegos-traslado" value="0" min="0"
+                                        class="w-full text-center text-sm font-mono font-bold text-slate-900 focus:outline-none">
+                                    <button type="button" onclick="ajustarContador('juegos-traslado', 1)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Observaciones (Exclusivo para incidencias) -->
+                    <div>
+                        <label for="observaciones" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Observaciones e Incidencias de Recepción
+                        </label>
+                        <p class="text-[11px] text-slate-500 mb-1.5">Uso exclusivo para discrepancias en anexos, documentos sin firma o notas aclaratorias de ventanilla (no capturar nombres de partes aquí).</p>
+                        <textarea id="observaciones" rows="2" placeholder="Ej. Se recibe sin anexos mencionados en el punto tercero del escrito / Escrito con firma autógrafa..."
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy"></textarea>
+                    </div>
+
+                    <!-- Protección de Datos Personales (Validación obligatoria Sí / No sin preselección) -->
+                    <div id="box-privacidad" class="rounded-xl border-2 border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition">
+                        <div class="flex items-start gap-3">
+                            <div class="p-2 bg-tfca-burgundy/10 text-tfca-burgundy rounded-lg mt-0.5">
+                                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800">
+                                    Protección de Datos Personales (LGPDPPSO) <span class="text-red-600">*</span>
+                                </h3>
+                                <p class="text-xs text-slate-600 mt-0.5">
+                                    ¿La promoción o sus anexos contienen datos personales sensibles o confidenciales que requieran resguardo?
+                                </p>
+                                <p id="err-privacidad" class="hidden text-xs text-red-600 mt-1 font-bold"></p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 shrink-0">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="proteccion_datos" value="SI" class="peer sr-only">
+                                <div class="px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-xs font-bold text-slate-700 peer-checked:border-tfca-burgundy peer-checked:bg-tfca-burgundy peer-checked:text-white transition flex items-center gap-1.5">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> SÍ, PROTEGER
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="proteccion_datos" value="NO" class="peer sr-only">
+                                <div class="px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-xs font-bold text-slate-700 peer-checked:border-slate-800 peer-checked:bg-slate-800 peer-checked:text-white transition flex items-center gap-1.5">
+                                    <i data-lucide="unlock" class="w-3.5 h-3.5"></i> NO APLICA
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BARRA DE ACCIONES INFERIOR (CON ÍCONO + TEXTO VISIBLE) -->
+            <footer class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-4 z-20">
+                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                    <!-- Guardar -->
+                    <button type="submit" id="btn-guardar"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-tfca-burgundy hover:bg-tfca-burgundyDark text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Guardar y Turnar</span>
+                    </button>
+
+                    <!-- Duplicar -->
+                    <button type="button" id="btn-duplicar"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-tfca-green hover:bg-tfca-greenDark text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+                        title="Clona clasificación, expediente y turno; limpia contenido, anexos y observaciones">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Duplicar</span>
+                    </button>
+
+                    <!-- Acuse / Volante -->
+                    <button type="button" id="btn-acuse"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-tfca-goldLight/45 hover:bg-tfca-goldLight/75 text-tfca-black border border-tfca-gold font-semibold text-sm transition cursor-pointer">
+                        <i data-lucide="file-check-2" class="w-4 h-4 text-tfca-burgundyDark"></i>
+                        <span>Acuse / Volante</span>
+                    </button>
+                </div>
+
+                <!-- Limpiar (Destructivo separado visualmente a la derecha) -->
+                <div class="w-full sm:w-auto flex justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200">
+                    <button type="button" id="btn-limpiar"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-tfca-gray/60 hover:border-red-300 font-semibold text-sm transition cursor-pointer">
+                        <i data-lucide="eraser" class="w-4 h-4"></i>
+                        <span>Limpiar</span>
+                    </button>
+                </div>
+            </footer>
+
+        </form>
+    </main>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA LIMPIAR FORMULARIO -->
+    <div id="modal-limpiar" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+            <div class="flex items-center gap-3 text-red-600 mb-3">
+                <div class="p-2.5 bg-red-100 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">¿Limpiar formulario actual?</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                Esta acción borrará todos los datos capturados en pantalla, incluyendo partes, anexos y clasificaciones no guardadas. ¿Desea continuar?
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button type="button" onclick="cerrarModal('modal-limpiar')"
+                    class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+                    Cancelar
+                </button>
+                <button type="button" onclick="ejecutarLimpieza()"
+                    class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm transition">
+                    Sí, limpiar todo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ACUSE / VOLANTE DE RECEPCIÓN -->
+    <div id="modal-acuse" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 fade-in">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-tfca-burgundy text-white rounded-lg">
+                        <i data-lucide="printer" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Volante de Control / Acuse de Recibo</h3>
+                        <p class="text-xs text-slate-500">Tribunal Federal de Conciliación y Arbitraje • ACOR</p>
+                    </div>
+                </div>
+                <button type="button" onclick="cerrarModal('modal-acuse')" class="text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <pre id="texto-acuse" class="bg-slate-900 text-emerald-300 font-mono text-xs p-4 rounded-xl overflow-x-auto leading-relaxed whitespace-pre-wrap"></pre>
+
+            <div class="mt-5 flex flex-wrap items-center justify-end gap-3">
+                <button type="button" onclick="copiarAcuse()"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-tfca-burgundy hover:bg-tfca-burgundyDark text-white font-semibold text-sm transition">
+                    <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+                    <span>Copiar al portapapeles</span>
+                </button>
+                <button type="button" onclick="cerrarModal('modal-acuse')"
+                    class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast" class="hidden fixed bottom-24 right-5 z-50 bg-tfca-black text-white px-4 py-3 rounded-xl shadow-lg border border-tfca-gold/50 flex items-center gap-3 text-sm fade-in">
+        <i id="toast-icon" data-lucide="check-circle-2" class="w-5 h-5 text-tfca-goldLight shrink-0"></i>
+        <span id="toast-msg">Operación realizada correctamente</span>
+    </div>
+
+    <!-- LÓGICA DE NEGOCIO Y CONTROL DE INTERFAZ -->
+    <script>
+        // Inicializar iconos Lucide
+        lucide.createIcons();
+
+        // -------------------------------------------------------------------------
+        // 1. CATÁLOGOS INSTITUCIONALES Y DATOS SIMULADOS (BD MOCK)
+        // -------------------------------------------------------------------------
+        const ANIO_CREACION_TFCA = 1963;
+        const ANIO_ACTUAL = new Date().getFullYear();
+        let folioConsecutivo = 10482;
+        let ultimoRegistroGuardado = null;
+
+        const CATALOGO_PROMOCIONES = {
+            LABORAL: [
+                { id: 'DEMANDA_INICIAL', label: 'Demanda inicial', flujo: 'NUEVO' },
+                { id: 'IMPULSO_PROCESAL', label: 'Impulso procesal', flujo: 'SUBSECUENTE' },
+                { id: 'DEMANDA_AMPARO', label: 'Demanda de amparo', flujo: 'SUBSECUENTE' }
+            ],
+            SINDICATOS: [
+                { id: 'NUEVO_REGISTRO_SINDICAL', label: 'Nuevo registro sindical', flujo: 'NUEVO_SIMPLE' },
+                { id: 'MOVIMIENTO_SINDICAL', label: 'Movimiento sindical', flujo: 'SUBSECUENTE' }
+            ],
+            DEPENDENCIAS: [
+                { id: 'ALTA_DEPENDENCIA', label: 'Alta de dependencia', flujo: 'NUEVO_SIMPLE' },
+                { id: 'REGISTRO_PODERES', label: 'Registro de poderes (Alta y baja de apoderados)', flujo: 'SUBSECUENTE' }
+            ],
+            DIVERSOS: [
+                { id: 'SOLICITUD_GENERAL', label: 'Solicitud (Promoción General / Tramitación Administrativa)', flujo: 'NUEVO_SIMPLE' }
+            ]
+        };
+
+        // Salas ordenadas estrictamente de forma numérica y áreas válidas
+        const CATALOGO_AREAS_TURNO = [
+            { id: '00', label: '00 - OFICIALÍA DE PARTES (RECEPCIÓN Y VALIDACIÓN INICIAL)', tipo: 'OFICIALIA' },
+            { id: '1', label: '1 - PRIMERA SALA', tipo: 'SALA' },
+            { id: '2', label: '2 - SEGUNDA SALA', tipo: 'SALA' },
+            { id: '3', label: '3 - TERCERA SALA', tipo: 'SALA' },
+            { id: '4', label: '4 - CUARTA SALA', tipo: 'SALA' },
+            { id: '5', label: '5 - QUINTA SALA', tipo: 'SALA' },
+            { id: '6', label: '6 - SEXTA SALA', tipo: 'SALA' },
+            { id: '7', label: '7 - SÉPTIMA SALA', tipo: 'SALA' },
+            { id: '8', label: '8 - OCTAVA SALA', tipo: 'SALA' },
+            { id: '18', label: '18 - CONCILIADORES', tipo: 'CONCILIACION' },
+            { id: '13', label: '13 - PROCURADURÍA', tipo: 'APOYO' },
+            { id: '14', label: '14 - PRESIDENCIA', tipo: 'DIRECCION' },
+            { id: '10', label: '10 - MÓDULO DE TRANSPARENCIA', tipo: 'ADMIN' },
+            { id: '21', label: '21 - SECRETARÍA GENERAL DE ACUERDOS (REGISTRO)', tipo: 'REGISTRO' }
+        ];
+
+        // Base de datos simulada de expedientes existentes
+        const EXPEDIENTES_MOCK = {
+            '1425-2024': {
+                id: 'TFCA-99812',
+                actor: 'MARÍA ELENA GÓMEZ SÁNCHEZ',
+                demandado: 'SECRETARÍA DE EDUCACIÓN PÚBLICA (SEP)',
+                salaId: '2',
+                salaNombre: '2 - SEGUNDA SALA',
+                estatus: 'EN INSTRUCCIÓN'
+            },
+            '890-2023': {
+                id: 'TFCA-84105',
+                actor: 'ROBERTO MENDOZA VILLALOBOS',
+                demandado: 'INSTITUTO DE SEGURIDAD Y SERVICIOS SOCIALES DE LOS TRABAJADORES DEL ESTADO (ISSSTE)',
+                salaId: '5',
+                salaNombre: '5 - QUINTA SALA',
+                estatus: 'LAUDO EMITIDO'
+            },
+            '310-2025': {
+                id: 'TFCA-10294',
+                actor: 'ANA LAURA RUIZ CASTILLO',
+                demandado: 'GOBIERNO DE LA CIUDAD DE MÉXICO',
+                salaId: '1',
+                salaNombre: '1 - PRIMERA SALA',
+                estatus: 'AUDIENCIA DE PRUEBAS'
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // 2. INICIALIZACIÓN Y RELOJ EN TIEMPO REAL
+        // -------------------------------------------------------------------------
+        function actualizarReloj() {
+            const ahora = new Date();
+            const fecha = ahora.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const hora = ahora.toLocaleTimeString('es-MX', { hour12: false });
+            document.getElementById('system-clock').textContent = `${fecha} ${hora}`;
+        }
+        setInterval(actualizarReloj, 1000);
+        actualizarReloj();
+
+        // Fecha del servidor simulada (ISO YYYY-MM-DD local) y atributo max dinámico
+        function obtenerFechaServidorISO() {
+            const ahora = new Date();
+            const yyyy = ahora.getFullYear();
+            const mm = String(ahora.getMonth() + 1).padStart(2, '0');
+            const dd = String(ahora.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        const inputFechaEscrito = document.getElementById('fecha-escrito');
+        const FECHA_SERVIDOR_ISO = obtenerFechaServidorISO();
+        inputFechaEscrito.max = FECHA_SERVIDOR_ISO;
+        inputFechaEscrito.value = FECHA_SERVIDOR_ISO;
+
+        inputFechaEscrito.addEventListener('change', () => {
+            limpiarError('fecha-escrito');
+            const maxActual = obtenerFechaServidorISO();
+            inputFechaEscrito.max = maxActual;
+            if (inputFechaEscrito.value && inputFechaEscrito.value > maxActual) {
+                mostrarError('fecha-escrito', `La fecha del escrito (${inputFechaEscrito.value}) no puede ser posterior a la fecha del servidor (${maxActual}).`);
+            }
+        });
+
+        // -------------------------------------------------------------------------
+        // 3. LÓGICA DINÁMICA DE FORMULARIO (MATERIA -> PROMOCIÓN -> FLUJO)
+        // -------------------------------------------------------------------------
+        const selMateria = document.getElementById('materia-procesal');
+        const selPromocion = document.getElementById('tipo-promocion');
+        const selPromovio = document.getElementById('promovio');
+        const selTurno = document.getElementById('turno-a');
+        const toggleConvenio = document.getElementById('toggle-convenio');
+
+        selMateria.addEventListener('change', () => {
+            const materia = selMateria.value;
+            limpiarError('materia-procesal');
+            
+            // Reiniciar selector de promoción
+            selPromocion.innerHTML = '';
+            if (!materia) {
+                selPromocion.disabled = true;
+                selPromocion.innerHTML = '<option value="">Seleccione primero materia...</option>';
+                ocultarSeccionDinamica();
+                actualizarOpcionesPromovio('', '');
+                actualizarOpcionesTurno('', '', false);
+                return;
+            }
+
+            selPromocion.disabled = false;
+            selPromocion.innerHTML = '<option value="">Seleccione tipo de promoción...</option>';
+            CATALOGO_PROMOCIONES[materia].forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = item.label;
+                opt.dataset.flujo = item.flujo;
+                selPromocion.appendChild(opt);
+            });
+
+            ocultarSeccionDinamica();
+            actualizarOpcionesPromovio(materia, '');
+            actualizarOpcionesTurno(materia, '', false);
+        });
+
+        selPromocion.addEventListener('change', () => {
+            const materia = selMateria.value;
+            const promoId = selPromocion.value;
+            const selectedOpt = selPromocion.options[selPromocion.selectedIndex];
+            const flujo = selectedOpt ? selectedOpt.dataset.flujo : '';
+            
+            limpiarError('tipo-promocion');
+            toggleConvenio.checked = false;
+            actualizarEtiquetaConvenio();
+
+            const seccionB = document.getElementById('seccion-dinamica');
+            const flujoNuevo = document.getElementById('flujo-nuevo-container');
+            const flujoNuevoSimple = document.getElementById('flujo-nuevo-simple');
+            const flujoSubsecuente = document.getElementById('flujo-subsecuente-container');
+            const badgeFlujo = document.getElementById('badge-flujo');
+
+            if (!promoId) {
+                ocultarSeccionDinamica();
+                return;
+            }
+
+            seccionB.classList.remove('hidden');
+            flujoNuevo.classList.add('hidden');
+            flujoNuevoSimple.classList.add('hidden');
+            flujoSubsecuente.classList.add('hidden');
+
+            if (flujo === 'NUEVO') {
+                flujoNuevo.classList.remove('hidden');
+                badgeFlujo.textContent = 'Flujo A • Trámite Nuevo (Sin Expediente Previo)';
+                badgeFlujo.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
+                // Autoseleccionar contenido sugerido
+                document.getElementById('contenido-catalogo').value = 'ESCRITO INICIAL DE DEMANDA';
+            } else if (flujo === 'NUEVO_SIMPLE') {
+                flujoNuevoSimple.classList.remove('hidden');
+                badgeFlujo.textContent = 'Flujo A • Apertura de Registro';
+                badgeFlujo.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800';
+            } else if (flujo === 'SUBSECUENTE') {
+                flujoSubsecuente.classList.remove('hidden');
+                badgeFlujo.textContent = 'Flujo B • Trámite Subsecuente (Requiere Expediente)';
+                badgeFlujo.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-100 text-purple-900';
+                if (promoId === 'DEMANDA_AMPARO') {
+                    document.getElementById('contenido-catalogo').value = 'INTERPOSICIÓN DE DEMANDA DE AMPARO DIRECTO';
+                }
+            }
+
+            actualizarOpcionesPromovio(materia, promoId);
+            actualizarOpcionesTurno(materia, promoId, toggleConvenio.checked);
+        });
+
+        // Toggle Convenio Conciliador en Demanda Inicial
+        toggleConvenio.addEventListener('change', () => {
+            actualizarEtiquetaConvenio();
+            actualizarOpcionesTurno(selMateria.value, selPromocion.value, toggleConvenio.checked);
+        });
+
+        function actualizarEtiquetaConvenio() {
+            const lbl = document.getElementById('label-convenio');
+            if (toggleConvenio.checked) {
+                lbl.textContent = 'CONVENIO CONCILIADOR';
+                lbl.classList.add('text-tfca-greenDark');
+                document.getElementById('contenido-catalogo').value = 'CONVENIO CONCILIATORIO PARA RATIFICACIÓN';
+            } else {
+                lbl.textContent = 'JUICIO DIRECTO';
+                lbl.classList.remove('text-tfca-greenDark');
+                if (selPromocion.value === 'DEMANDA_INICIAL') {
+                    document.getElementById('contenido-catalogo').value = 'ESCRITO INICIAL DE DEMANDA';
+                }
+            }
+        }
+
+        function ocultarSeccionDinamica() {
+            document.getElementById('seccion-dinamica').classList.add('hidden');
+        }
+
+        // -------------------------------------------------------------------------
+        // 4. FILTRADO DE "PROMOVIÓ" Y "TURNO A" SEGÚN REGLAS DE NEGOCIO
+        // -------------------------------------------------------------------------
+        function actualizarOpcionesPromovio(materia, promoId) {
+            selPromovio.innerHTML = '<option value="">Seleccione calidad del promovente...</option>';
+            let opciones = [];
+
+            if (promoId === 'NUEVO_REGISTRO_SINDICAL') {
+                // Regla estricta: restringir a Líder sindical
+                opciones = ['Líder sindical'];
+            } else if (materia === 'SINDICATOS') {
+                opciones = ['Líder sindical', 'Sindicato', 'Apoderados Legales', 'Tercer Interesado'];
+            } else if (materia === 'DEPENDENCIAS') {
+                opciones = ['Titular de Dependencia', 'Apoderados Legales', 'Director General Jurídico'];
+            } else if (promoId === 'DEMANDA_INICIAL') {
+                opciones = ['Parte Actora', 'Apoderados Legales', 'Beneficiarios', 'Sindicato'];
+            } else {
+                opciones = ['Parte Actora', 'Parte Demandada', 'Apoderados Legales', 'Tercer Interesado', 'Sindicato', 'Beneficiarios', 'Autoridad Judicial / Administrativa'];
+            }
+
+            opciones.forEach(op => {
+                const opt = document.createElement('option');
+                opt.value = op;
+                opt.textContent = op;
+                selPromovio.appendChild(opt);
+            });
+
+            if (opciones.length === 1) {
+                selPromovio.value = opciones[0];
+            }
+        }
+
+        function actualizarOpcionesTurno(materia, promoId, esConvenio, filtroTexto = '') {
+            selTurno.innerHTML = '';
+            const badgeSugerido = document.getElementById('badge-turno-sugerido');
+            badgeSugerido.classList.add('hidden');
+
+            // Caso 1: Demanda inicial con Convenio Conciliador -> Preseleccionar/restringir a 18 - CONCILIADORES
+            if (promoId === 'DEMANDA_INICIAL' && esConvenio) {
+                const conciliadores = CATALOGO_AREAS_TURNO.find(a => a.id === '18');
+                const opt = document.createElement('option');
+                opt.value = conciliadores.id;
+                opt.textContent = conciliadores.label;
+                selTurno.appendChild(opt);
+                selTurno.value = '18';
+                badgeSugerido.textContent = 'Enrutamiento automático por Convenio';
+                badgeSugerido.classList.remove('hidden');
+                return;
+            }
+
+            // Caso 2: Trámite Subsecuente -> Ingresa primero a Oficialía de Partes antes de turnar a Sala vía Buzón CORE-00
+            const selectedOpt = selPromocion.options[selPromocion.selectedIndex];
+            const flujoActual = selectedOpt ? selectedOpt.dataset.flujo : '';
+            if (flujoActual === 'SUBSECUENTE') {
+                const oficialia = CATALOGO_AREAS_TURNO.find(a => a.id === '00');
+                const opt = document.createElement('option');
+                opt.value = oficialia.id;
+                opt.textContent = oficialia.label;
+                selTurno.appendChild(opt);
+                selTurno.value = '00';
+                badgeSugerido.textContent = '1er paso: Oficialía → Buzón CORE-00';
+                badgeSugerido.classList.remove('hidden');
+                return;
+            }
+
+            // Filtrar áreas válidas según materia y tipo
+            let areasValidas = CATALOGO_AREAS_TURNO.filter(area => {
+                if (promoId === 'DEMANDA_INICIAL') {
+                    // Demandas iniciales solo a Salas Jurisdiccionales
+                    return area.tipo === 'SALA';
+                }
+                if (materia === 'SINDICATOS' || materia === 'DEPENDENCIAS') {
+                    return area.tipo === 'REGISTRO' || area.tipo === 'DIRECCION';
+                }
+                if (materia === 'DIVERSOS') {
+                    return area.tipo === 'ADMIN' || area.tipo === 'DIRECCION' || area.tipo === 'APOYO';
+                }
+                return area.tipo !== 'OFICIALIA';
+            });
+
+            // Aplicar filtro de búsqueda textual si existe
+            if (filtroTexto.trim() !== '') {
+                const q = filtroTexto.toLowerCase();
+                areasValidas = areasValidas.filter(a => a.label.toLowerCase().includes(q));
+            }
+
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = areasValidas.length > 0 ? 'Seleccione área destino...' : 'Sin coincidencias con el filtro...';
+            selTurno.appendChild(placeholder);
+
+            areasValidas.forEach(area => {
+                const opt = document.createElement('option');
+                opt.value = area.id;
+                opt.textContent = area.label;
+                selTurno.appendChild(opt);
+            });
+        }
+
+        // Buscador en tiempo real para "Turno a"
+        document.getElementById('buscar-turno').addEventListener('input', (e) => {
+            actualizarOpcionesTurno(selMateria.value, selPromocion.value, toggleConvenio.checked, e.target.value);
+        });
+
+        // -------------------------------------------------------------------------
+        // 5. VALIDACIÓN Y VISTA PREVIA DE EXPEDIENTE SUBSECUENTE
+        // -------------------------------------------------------------------------
+        const inputExp = document.getElementById('num-expediente');
+        const inputAnio = document.getElementById('anio-expediente');
+
+        // Solo permitir dígitos en Expediente y Año (evita scroll y letras)
+        [inputExp, inputAnio].forEach(inp => {
+            inp.addEventListener('input', () => {
+                inp.value = inp.value.replace(/\D/g, '');
+                consultarExpedienteTiempoReal();
+            });
+        });
+
+        function cargarDemoExpediente(exp, anio) {
+            inputExp.value = exp;
+            inputAnio.value = anio;
+            consultarExpedienteTiempoReal();
+        }
+
+        function consultarExpedienteTiempoReal() {
+            const exp = inputExp.value.trim();
+            const anio = inputAnio.value.trim();
+            const cardOk = document.getElementById('tarjeta-expediente');
+            const cardNo = document.getElementById('tarjeta-expediente-no-encontrado');
+            const badgeSugerido = document.getElementById('badge-turno-sugerido');
+
+            limpiarError('num-expediente');
+            limpiarError('anio-expediente');
+
+            if (exp.length === 0 || anio.length < 4) {
+                cardOk.classList.add('hidden');
+                cardNo.classList.add('hidden');
+                return;
+            }
+
+            const anioNum = parseInt(anio, 10);
+            if (anioNum < ANIO_CREACION_TFCA || anioNum > ANIO_ACTUAL) {
+                mostrarError('anio-expediente', `El año debe estar entre ${ANIO_CREACION_TFCA} y ${ANIO_ACTUAL}.`);
+                cardOk.classList.add('hidden');
+                cardNo.classList.add('hidden');
+                return;
+            }
+
+            const clave = `${exp}-${anio}`;
+            const encontrado = EXPEDIENTES_MOCK[clave];
+
+            if (encontrado) {
+                cardNo.classList.add('hidden');
+                cardOk.classList.remove('hidden');
+                document.getElementById('prev-exp-titulo').textContent = `EXP. ${exp}/${anio} • ID: ${encontrado.id}`;
+                document.getElementById('prev-exp-estatus').textContent = encontrado.estatus;
+                document.getElementById('prev-exp-sala').textContent = `RADICADO EN: ${encontrado.salaNombre}`;
+                document.getElementById('prev-exp-sala-ruta').textContent = encontrado.salaNombre;
+                document.getElementById('prev-exp-actor').textContent = encontrado.actor;
+                document.getElementById('prev-exp-demandado').textContent = encontrado.demandado;
+
+                // Mantener enrutamiento inicial a Oficialía de Partes; la Sala se visualiza para su turno posterior en CORE-00
+                selTurno.value = '00';
+                badgeSugerido.textContent = `Oficialía → ${encontrado.salaNombre} (vía CORE-00)`;
+                badgeSugerido.classList.remove('hidden');
+            } else {
+                cardOk.classList.add('hidden');
+                cardNo.classList.remove('hidden');
+                badgeSugerido.classList.add('hidden');
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // 6. CONTADORES RÁPIDOS DE ANEXOS
+        // -------------------------------------------------------------------------
+        function ajustarContador(id, delta) {
+            const inp = document.getElementById(id);
+            const min = parseInt(inp.min || '0', 10);
+            let val = parseInt(inp.value || '0', 10) + delta;
+            if (val < min) val = min;
+            inp.value = val;
+        }
+
+        // -------------------------------------------------------------------------
+        // 7. VALIDACIÓN INTEGRAL Y GUARDADO
+        // -------------------------------------------------------------------------
+        function mostrarError(campoId, mensaje) {
+            const el = document.getElementById(campoId);
+            const errEl = document.getElementById(`err-${campoId}`);
+            if (el) el.classList.add('border-red-500', 'bg-red-50/30');
+            if (errEl) {
+                errEl.textContent = mensaje;
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function limpiarError(campoId) {
+            const el = document.getElementById(campoId);
+            const errEl = document.getElementById(`err-${campoId}`);
+            if (el) el.classList.remove('border-red-500', 'bg-red-50/30');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+        }
+
+        function limpiarTodosLosErrores() {
+            ['fecha-escrito', 'materia-procesal', 'tipo-promocion', 'actor-nombre', 'actor-paterno', 'actor-materno', 'demandado-catalogo', 'num-expediente', 'anio-expediente', 'promovio', 'turno-a', 'contenido-catalogo'].forEach(limpiarError);
+            document.getElementById('err-privacidad').classList.add('hidden');
+            document.getElementById('box-privacidad').classList.remove('border-red-500', 'bg-red-50/40');
+            document.getElementById('global-alert').classList.add('hidden');
+        }
+
+        document.getElementById('promocion-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            limpiarTodosLosErrores();
+            let valido = true;
+
+            // 1. Metadatos
+            const fechaEscritoVal = document.getElementById('fecha-escrito').value;
+            const fechaServidorHoy = obtenerFechaServidorISO();
+            if (!fechaEscritoVal) {
+                mostrarError('fecha-escrito', 'Seleccione la fecha del escrito.');
+                valido = false;
+            } else if (fechaEscritoVal > fechaServidorHoy) {
+                mostrarError('fecha-escrito', `La fecha del escrito no puede ser posterior a la fecha del servidor (${fechaServidorHoy}).`);
+                valido = false;
+            }
+            if (!selMateria.value) {
+                mostrarError('materia-procesal', 'Seleccione una materia procesal.');
+                valido = false;
+            }
+            if (!selPromocion.value) {
+                mostrarError('tipo-promocion', 'Seleccione el tipo de promoción.');
+                valido = false;
+            }
+
+            // 2. Validación según Flujo Dinámico
+            const selectedOpt = selPromocion.options[selPromocion.selectedIndex];
+            const flujo = selectedOpt ? selectedOpt.dataset.flujo : '';
+
+            if (flujo === 'NUEVO') {
+                if (!document.getElementById('actor-nombre').value.trim()) {
+                    mostrarError('actor-nombre', 'Capture el nombre del actor.');
+                    valido = false;
+                }
+                if (!document.getElementById('actor-paterno').value.trim()) {
+                    mostrarError('actor-paterno', 'Capture el apellido paterno.');
+                    valido = false;
+                }
+                if (!document.getElementById('actor-materno').value.trim()) {
+                    mostrarError('actor-materno', 'Capture el apellido materno.');
+                    valido = false;
+                }
+                if (!document.getElementById('demandado-catalogo').value) {
+                    mostrarError('demandado-catalogo', 'Seleccione la dependencia o entidad demandada.');
+                    valido = false;
+                }
+            } else if (flujo === 'SUBSECUENTE') {
+                if (!inputExp.value.trim()) {
+                    mostrarError('num-expediente', 'Ingrese el número de expediente.');
+                    valido = false;
+                }
+                const anio = parseInt(inputAnio.value, 10);
+                if (!inputAnio.value || inputAnio.value.length !== 4 || anio < ANIO_CREACION_TFCA || anio > ANIO_ACTUAL) {
+                    mostrarError('anio-expediente', `Año válido requerido (${ANIO_CREACION_TFCA}-${ANIO_ACTUAL}).`);
+                    valido = false;
+                }
+            }
+
+            // 3. Promovente y Turno
+            if (!selPromovio.value) {
+                mostrarError('promovio', 'Seleccione quién promueve.');
+                valido = false;
+            }
+            if (!selTurno.value) {
+                mostrarError('turno-a', 'Debe asignar un área destino válida.');
+                valido = false;
+            }
+
+            // 4. Contenido
+            if (!document.getElementById('contenido-catalogo').value) {
+                mostrarError('contenido-catalogo', 'Seleccione el contenido de la promoción.');
+                valido = false;
+            }
+
+            // 5. Protección de datos personales (Obligatorio explícito Sí / No)
+            const privacidadSeleccionada = document.querySelector('input[name="proteccion_datos"]:checked');
+            if (!privacidadSeleccionada) {
+                const errPriv = document.getElementById('err-privacidad');
+                errPriv.textContent = 'Debe seleccionar explícitamente "SÍ, PROTEGER" o "NO APLICA" antes de guardar.';
+                errPriv.classList.remove('hidden');
+                document.getElementById('box-privacidad').classList.add('border-red-500', 'bg-red-50/40');
+                valido = false;
+            }
+
+            if (!valido) {
+                document.getElementById('global-alert').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            // Persistencia exitosa y generación de folio consecutivo
+            folioConsecutivo++;
+            const folioFormateado = `OP-${ANIO_ACTUAL}-${String(folioConsecutivo).padStart(6, '0')}`;
+            document.getElementById('header-folio').textContent = folioFormateado;
+
+            ultimoRegistroGuardado = recopilarDatosFormulario(folioFormateado);
+            mostrarToast(`Promoción guardada y turnada a CORE-00. Folio: ${folioFormateado}`, 'success');
+        });
+
+        function recopilarDatosFormulario(folio) {
+            const prioridad = document.querySelector('input[name="prioridad"]:checked')?.value || 'Ordinario';
+            const privacidad = document.querySelector('input[name="proteccion_datos"]:checked')?.value || 'NO DEFINIDO';
+            const materiaText = selMateria.options[selMateria.selectedIndex]?.text || '';
+            const promoText = selPromocion.options[selPromocion.selectedIndex]?.text || '';
+            const turnoText = selTurno.options[selTurno.selectedIndex]?.text || '';
+            const selectedOpt = selPromocion.options[selPromocion.selectedIndex];
+            const flujo = selectedOpt ? selectedOpt.dataset.flujo : '';
+
+            let detalleExpediente = 'NUEVO TRÁMITE (FOLIO EN ASIGNACIÓN)';
+            let partesTexto = '';
+
+            if (flujo === 'NUEVO') {
+                const actor = `${document.getElementById('actor-nombre').value} ${document.getElementById('actor-paterno').value} ${document.getElementById('actor-materno').value}`.trim().toUpperCase();
+                const demandado = document.getElementById('demandado-catalogo').value;
+                const mod = toggleConvenio.checked ? 'CONVENIO CONCILIADOR' : 'JUICIO DIRECTO';
+                detalleExpediente = `DEMANDA INICIAL (${mod})`;
+                partesTexto = `ACTOR: ${actor}\nDEMANDADO: ${demandado}`;
+            } else if (flujo === 'SUBSECUENTE') {
+                const claveSub = `${inputExp.value}-${inputAnio.value}`;
+                const expData = EXPEDIENTES_MOCK[claveSub];
+                const salaRad = expData ? expData.salaNombre : 'PENDIENTE DE VERIFICACIÓN';
+                detalleExpediente = `${inputExp.value}/${inputAnio.value} (Radicado: ${salaRad})`;
+                const prevActor = document.getElementById('prev-exp-actor').textContent;
+                if (!document.getElementById('tarjeta-expediente').classList.contains('hidden')) {
+                    partesTexto = `ACTOR: ${prevActor}\nDEMANDADO: ${document.getElementById('prev-exp-demandado').textContent}\nSALA DE RADICACIÓN (DESTINO POST-BUZÓN CORE-00): ${salaRad}`;
+                }
+            }
+
+            return {
+                folio,
+                fechaRecepcion: document.getElementById('system-clock').textContent,
+                fechaEscrito: document.getElementById('fecha-escrito').value,
+                prioridad,
+                materia: materiaText,
+                tipoPromocion: promoText,
+                expediente: detalleExpediente,
+                partes: partesTexto,
+                promovio: selPromovio.value,
+                turno: turnoText,
+                contenido: document.getElementById('contenido-catalogo').value,
+                fojas: document.getElementById('fojas-totales').value,
+                traslados: document.getElementById('juegos-traslado').value,
+                anexos: document.getElementById('anexos').value || 'Sin descripción adicional',
+                privacidad
+            };
+        }
+
+        // -------------------------------------------------------------------------
+        // 8. ACCIONES SECUNDARIAS: DUPLICAR, ACUSE / VOLANTE Y LIMPIAR CON MODAL
+        // -------------------------------------------------------------------------
+        document.getElementById('btn-duplicar').addEventListener('click', () => {
+            if (!selMateria.value) {
+                mostrarToast('Capture al menos la clasificación antes de duplicar.', 'warn');
+                return;
+            }
+            // Conserva clasificación y turno; limpia partes, contenido, anexos y observaciones
+            document.getElementById('actor-nombre').value = '';
+            document.getElementById('actor-paterno').value = '';
+            document.getElementById('actor-materno').value = '';
+            document.getElementById('demandado-catalogo').value = '';
+            document.getElementById('contenido-catalogo').value = '';
+            document.getElementById('anexos').value = '';
+            document.getElementById('observaciones').value = '';
+            document.getElementById('fojas-totales').value = '1';
+            document.getElementById('juegos-traslado').value = '0';
+            document.getElementById('header-folio').textContent = `PENDIENTE (${ANIO_ACTUAL})`;
+            limpiarTodosLosErrores();
+            mostrarToast('Metadatos duplicados. Capture el nuevo contenido y anexos.', 'info');
+        });
+
+        document.getElementById('btn-acuse').addEventListener('click', () => {
+            const datos = ultimoRegistroGuardado || recopilarDatosFormulario(document.getElementById('header-folio').textContent);
+            const volante = [
+                '====================================================================',
+                '       TRIBUNAL FEDERAL DE CONCILIACIÓN Y ARBITRAJE (TFCA)',
+                '             OFICIALÍA DE PARTES COMÚN - SISTEMA ACOR',
+                '====================================================================',
+                `FOLIO DE RECEPCIÓN : ${datos.folio}`,
+                `FECHA / HORA ACUSE : ${datos.fechaRecepcion}`,
+                `FECHA DEL ESCRITO  : ${datos.fechaEscrito || 'N/D'}`,
+                `PRIORIDAD          : ${datos.prioridad.toUpperCase()}`,
+                '--------------------------------------------------------------------',
+                `MATERIA PROCESAL   : ${datos.materia || 'N/D'}`,
+                `TIPO DE PROMOCIÓN  : ${datos.tipoPromocion || 'N/D'}`,
+                `EXPEDIENTE         : ${datos.expediente}`,
+                datos.partes ? `--------------------------------------------------------------------\n${datos.partes}` : null,
+                '--------------------------------------------------------------------',
+                `PROMOVIÓ           : ${datos.promovio || 'N/D'}`,
+                `TURNADO A          : ${datos.turno || 'N/D'}`,
+                `CONTENIDO          : ${datos.contenido || 'N/D'}`,
+                `SOPORTE FÍSICO     : ${datos.fojas} foja(s) | ${datos.traslados} juego(s) de traslado`,
+                `ANEXOS COTEJADOS   : ${datos.anexos}`,
+                `DATOS PERSONALES   : ${datos.privacidad}`,
+                '====================================================================',
+                '   Sello Digital ACOR • Comprobante válido para control interno'
+            ].filter(Boolean).join('\n');
+
+            document.getElementById('texto-acuse').textContent = volante;
+            document.getElementById('modal-acuse').classList.remove('hidden');
+        });
+
+        function copiarAcuse() {
+            const texto = document.getElementById('texto-acuse').textContent;
+            const textareaTemp = document.createElement('textarea');
+            textareaTemp.value = texto;
+            document.body.appendChild(textareaTemp);
+            textareaTemp.select();
+            document.execCommand('copy');
+            document.body.removeChild(textareaTemp);
+            mostrarToast('Volante de acuse copiado al portapapeles.', 'success');
+        }
+
+        document.getElementById('btn-limpiar').addEventListener('click', () => {
+            document.getElementById('modal-limpiar').classList.remove('hidden');
+        });
+
+        function cerrarModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function ejecutarLimpieza() {
+            document.getElementById('promocion-form').reset();
+            const hoyReset = obtenerFechaServidorISO();
+            inputFechaEscrito.max = hoyReset;
+            inputFechaEscrito.value = hoyReset;
+            selPromocion.disabled = true;
+            selPromocion.innerHTML = '<option value="">Seleccione primero materia...</option>';
+            ocultarSeccionDinamica();
+            actualizarOpcionesPromovio('', '');
+            actualizarOpcionesTurno('', '', false);
+            document.getElementById('tarjeta-expediente').classList.add('hidden');
+            document.getElementById('tarjeta-expediente-no-encontrado').classList.add('hidden');
+            document.getElementById('header-folio').textContent = `PENDIENTE (${ANIO_ACTUAL})`;
+            ultimoRegistroGuardado = null;
+            limpiarTodosLosErrores();
+            cerrarModal('modal-limpiar');
+            mostrarToast('Formulario reiniciado correctamente.', 'info');
+        }
+
+        function mostrarToast(mensaje, tipo = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            msgEl.textContent = mensaje;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
