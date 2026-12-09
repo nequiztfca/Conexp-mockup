@@ -66,7 +66,7 @@ Paso 4: Identificación de Partes y Turno
 
 * Salas: 1 - PRIMERA SALA, 2 - SEGUNDA SALA, 25 - QUINTA SALA, 26 - SEXTA SALA, 27 - SEPTIMA SALA, 28 - OCTAVA SALA (y salas intermedias en catálogo).
 
-* Áreas Operativas y de Apoyo: 0 - ARCHIVO (primera opción del catálogo), 10 - MODULO DE TRANSPARENCIA, 11 - RECURSOS HUMANOS, 12 - DIRECCION GENERAL DE ADMINISTRACION, 13 - PROCURADURIA, 14 - PRESIDENCIA, 15 - EXPEDIENTE LABORAL TFCA DEVUELTO, 16 - COORD.ARCHIVO, 17 - OFICIALIA DE PARTES, 18 - CONCILIADORES, 19 - CONTRALORIA INTERNA, 20 - DIRECCION DE RECURSOS MATERIALES.
+* Áreas Operativas y de Apoyo: 0 - ARCHIVO (turno inicial automático en Demanda Inicial, Juicio Directo; no seleccionable manualmente), 10 - MODULO DE TRANSPARENCIA, 11 - RECURSOS HUMANOS, 12 - DIRECCION GENERAL DE ADMINISTRACION, 13 - PROCURADURIA, 14 - PRESIDENCIA, 15 - EXPEDIENTE LABORAL TFCA DEVUELTO, 16 - COORD.ARCHIVO, 17 - OFICIALIA DE PARTES, 18 - CONCILIADORES, 19 - CONTRALORIA INTERNA, 20 - DIRECCION DE RECURSOS MATERIALES.
 
 Paso 5: Descripción Documental, Partes y Privacidad (Criterio Operativo)
 
@@ -108,9 +108,15 @@ Si [Tipo de promoción] == "2 - DEMANDA INICIAL" y el interruptor [CONVENIOS CON
 
 RN-04 (Coherencia entre Tipo de Expediente, Promoción y Turno):
 
-- Si [Tipo de promoción] == "2 - DEMANDA INICIAL" y [CONVENIOS CONCILIADORES] == False, el sistema debe bloquear el envío a "0 - ARCHIVO", "15 - EXPEDIENTE LABORAL TFCA DEVUELTO" o áreas administrativas, exigiendo un turno aleatorio o dirigido a Sala Jurisdiccional.
+- Si [Tipo de promoción] == "2 - DEMANDA INICIAL" y [CONVENIOS CONCILIADORES] == False (Juicio Directo), el sistema debe asignar automáticamente como [Turno a] a "0 - ARCHIVO" y mostrar la insignia "Turno inicial automático (Archivo)". El "0 - ARCHIVO" no debe ofrecerse como opción manual en el catálogo de [Turno a].
+
+- Si [Tipo de promoción] == "2 - DEMANDA INICIAL" y [CONVENIOS CONCILIADORES] == True, aplica RN-03: [Turno a] se restringe a "18 - CONCILIADORES".
+
+- En los demás tipos de promoción, el sistema debe bloquear el envío a "15 - EXPEDIENTE LABORAL TFCA DEVUELTO" o áreas administrativas no aplicables.
 
 - Si [Tipo de expediente] == "R - REGISTRO SINDICAL" o "V - REGISTRO DE PODERES", el destino en [Turno a] debe corresponder al área registral/secretaría competente.
+
+> Actualización 2026-12-08: el primer punto sustituye la redacción anterior de RN-04, que bloqueaba el envío de una Demanda Inicial a "0 - ARCHIVO" y exigía un turno a Sala Jurisdiccional. El turno inicial automático a "0 - ARCHIVO" (Juicio Directo) y a "18 - CONCILIADORES" (Convenio) ya está implementado en `01_MOD_Alta_Promocion.html` (commit `945145f`).
 
 RN-05 (Integridad del Campo Año):
 
@@ -170,6 +176,8 @@ AUD-02 | RIESGO EN ENRUTAMIENTO Y SELECCIÓN POR DEFECTO EN "TURNO A" (Severidad
 
 - Recomendación: Eliminar "Seleccione..." como valor vacío que permita avanzar, filtrar dinámicamente "Turno a" según "Tipo de expediente" y "Tipo de promoción" (Regla RN-04), y ordenar las Salas numéricamente (1, 2, 3... en lugar de alfabéticamente donde 10, 11 y 20 preceden a la Segunda Sala).
 
+> Actualización 2026-12-08: el riesgo de selección por error quedó atendido de otra forma — "0 - ARCHIVO" ya no se ofrece como opción manual en el catálogo de "Turno a"; es el turno inicial automático de la Demanda Inicial en Juicio Directo según la RN-04 actualizada, y con Convenio Conciliador el turno automático es "18 - CONCILIADORES" (RN-03).
+
 AUD-03 | RIESGO DE INTEGRIDAD EN CAPTURA DE EXPEDIENTE Y AÑO (Severidad: Alta)
 
 - Hallazgo: El campo "Expediente" utiliza controles numéricos con flechas (input type="number") y el campo "Año" carece de máscara de captura de 4 dígitos.
@@ -218,3 +226,4 @@ AUD-07 | AUSENCIA DE VALIDACIÓN CRONOLÓGICA EN "FECHA DEL ESCRITO" (Severidad:
 
 - 2026-12-01 (zyk): [Fecha del escrito] — el Paso 0 ahora indica que se captura en automático en el servidor (antes: «Esta no se captura actualmente solo es un indicador del documento fisico»). Con esto, la contradicción con RN-06 y RN-11 (campo obligatorio) queda resuelta y AUD-07 queda atendido. Pendiente de revisar: la frase «capturando manualmente el campo» del Paso 0, porque el campo ahora se captura en automático.
 - 2026-12-01 (zyk): se añade RN-12 (Migración — CAT_AREAS con dos columnas): al ser una migración, CAT_AREAS manejará dos columnas para mapear el catálogo actual con el catálogo nuevo. Nombres exactos de las columnas pendientes de definir.
+- 2026-12-08: RN-04 actualizada — Demanda Inicial en Juicio Directo asigna automáticamente "0 - ARCHIVO" como [Turno a] con la insignia "Turno inicial automático (Archivo)"; con Convenio Conciliador aplica RN-03 ("18 - CONCILIADORES"); "0 - ARCHIVO" deja de ofrecerse como opción manual. Sustituye la redacción anterior, que bloqueaba el envío de una Demanda Inicial a "0 - ARCHIVO". Paso 4 y nota de AUD-02 actualizados en consecuencia. Implementado en `01_MOD_Alta_Promocion.html` (commit `945145f`).
