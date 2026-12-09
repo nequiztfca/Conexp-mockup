@@ -201,6 +201,26 @@
                             </label>
                         </div>
 
+                        <!-- Sentido Procesal: Trabajador vs. Dependencia / Dependencia vs. Trabajador (Cese) -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 bg-tfca-burgundy/10 text-tfca-burgundy rounded-lg mt-0.5">
+                                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-tfca-black">Sentido Procesal</h3>
+                                    <p id="hint-sentido" class="text-xs text-slate-700 mt-0.5">
+                                        El <strong>trabajador</strong> es la parte actora y la <strong>dependencia</strong> la demandada.
+                                    </p>
+                                </div>
+                            </div>
+                            <label class="inline-flex items-center cursor-pointer shrink-0 bg-white px-3.5 py-2 rounded-xl border border-slate-300 shadow-sm">
+                                <input type="checkbox" id="toggle-sentido" class="sr-only peer">
+                                <div class="relative w-11 h-6 bg-tfca-gray/60 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-tfca-burgundy"></div>
+                                <span id="label-sentido" class="ms-3 text-xs font-bold text-tfca-black uppercase">Trabajador vs. Dependencia</span>
+                            </label>
+                        </div>
+
                         <!-- Sección Estructurada de Partes (Actor y Demandado) -->
                         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-4">
                             <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
@@ -213,7 +233,7 @@
 
                             <!-- Datos del Actor -->
                             <div>
-                                <p class="text-xs font-semibold text-tfca-burgundy mb-2">1. Parte Actora (Trabajador / Promovente)</p>
+                                <p id="titulo-parte-actora" class="text-xs font-semibold text-tfca-burgundy mb-2">1. Parte Actora (Trabajador / Promovente)</p>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                                     <div>
                                         <label for="actor-nombre" class="block text-xs font-medium text-slate-700 mb-1">
@@ -244,8 +264,8 @@
 
                             <!-- Datos del Demandado -->
                             <div class="pt-2">
-                                <p class="text-xs font-semibold text-tfca-burgundy mb-2">2. Parte Demandada (Titular / Dependencia / Entidad)</p>
-                                <div>
+                                <p id="titulo-parte-demandada" class="text-xs font-semibold text-tfca-burgundy mb-2">2. Parte Demandada (Titular / Dependencia / Entidad)</p>
+                                <div id="wrap-demandado-catalogo">
                                     <label for="demandado-catalogo" class="block text-xs font-medium text-slate-700 mb-1">
                                         Dependencia o Entidad Demandada <span class="text-red-600">*</span>
                                     </label>
@@ -262,6 +282,15 @@
                                         <option value="FISCALÍA GENERAL DE LA REPÚBLICA (FGR)">FISCALÍA GENERAL DE LA REPÚBLICA (FGR)</option>
                                     </select>
                                     <p id="err-demandado-catalogo" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
+                                </div>
+                                <!-- En sentido Dependencia vs. Trabajador (Cese) el demandado es una persona: se captura su nombre completo -->
+                                <div id="wrap-demandado-trabajador" class="hidden">
+                                    <label for="demandado-trabajador" class="block text-xs font-medium text-slate-700 mb-1">
+                                        Nombre completo del Trabajador Demandado <span class="text-red-600">*</span>
+                                    </label>
+                                    <input type="text" id="demandado-trabajador" placeholder="Ej. JUAN CARLOS HERNÁNDEZ LÓPEZ"
+                                        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-tfca-burgundy/30 focus:border-tfca-burgundy">
+                                    <p id="err-demandado-trabajador" class="hidden text-xs text-red-600 mt-1 font-medium"></p>
                                 </div>
                             </div>
                         </div>
@@ -444,6 +473,7 @@
                             <option value="AUTORIZACIÓN DE APODERADOS Y DOMICILIO">AUTORIZACIÓN DE APODERADOS Y DOMICILIO</option>
                             <option value="SOLICITUD DE COPIAS CERTIFICADAS">SOLICITUD DE COPIAS CERTIFICADAS</option>
                             <option value="CONVENIO CONCILIATORIO PARA RATIFICACIÓN">CONVENIO CONCILIATORIO PARA RATIFICACIÓN</option>
+                            <option value="AUTORIZACIÓN DE CESE">AUTORIZACIÓN DE CESE</option>
                             <option value="SOLICITUD DE REGISTRO / TOMA DE NOTA SINDICAL">SOLICITUD DE REGISTRO / TOMA DE NOTA SINDICAL</option>
                             <option value="TRÁMITE ADMINISTRATIVO / OFICIO DE AUTORIDAD">TRÁMITE ADMINISTRATIVO / OFICIO DE AUTORIDAD</option>
                         </select>
@@ -671,6 +701,7 @@
 
         // Salas ordenadas estrictamente de forma numérica y áreas válidas
         const CATALOGO_AREAS_TURNO = [
+            { id: '0', label: '0 - ARCHIVO', tipo: 'ARCHIVO' },
             { id: '00', label: '00 - OFICIALÍA DE PARTES (RECEPCIÓN Y VALIDACIÓN INICIAL)', tipo: 'OFICIALIA' },
             { id: '1', label: '1 - PRIMERA SALA', tipo: 'SALA' },
             { id: '2', label: '2 - SEGUNDA SALA', tipo: 'SALA' },
@@ -758,6 +789,68 @@
         const selPromovio = document.getElementById('promovio');
         const selTurno = document.getElementById('turno-a');
         const toggleConvenio = document.getElementById('toggle-convenio');
+        const toggleSentido = document.getElementById('toggle-sentido');
+        const selContenido = document.getElementById('contenido-catalogo');
+
+        // -------------------------------------------------------------------------
+        // 2b. SENTIDO PROCESAL (Trabajador vs. Dependencia / Dependencia vs. Trabajador - Cese)
+        // Los dos bloques de partes mantienen su ubicación visual; solo cambian sus
+        // etiquetas y el campo de captura del demandado (catálogo de dependencias
+        // en sentido normal; nombre del trabajador en sentido Cese).
+        // -------------------------------------------------------------------------
+        function actualizarSentidoProcesal() {
+            const esCese = toggleSentido.checked;
+            const lblSentido = document.getElementById('label-sentido');
+            const hintSentido = document.getElementById('hint-sentido');
+            const tituloActora = document.getElementById('titulo-parte-actora');
+            const tituloDemandada = document.getElementById('titulo-parte-demandada');
+            const wrapCatalogo = document.getElementById('wrap-demandado-catalogo');
+            const wrapTrabajador = document.getElementById('wrap-demandado-trabajador');
+            const inputActorNombre = document.getElementById('actor-nombre');
+
+            if (esCese) {
+                lblSentido.textContent = 'Dependencia vs. Trabajador (Cese)';
+                hintSentido.innerHTML = 'La <strong>dependencia</strong> es la parte actora y el <strong>trabajador</strong> el demandado.';
+                tituloActora.textContent = '1. Parte Actora (Dependencia / Promovente)';
+                tituloDemandada.textContent = '2. Parte Demandada (Trabajador)';
+                wrapCatalogo.classList.add('hidden');
+                wrapTrabajador.classList.remove('hidden');
+                inputActorNombre.placeholder = 'Ej. SECRETARÍA DE EDUCACIÓN PÚBLICA (SEP)';
+                document.getElementById('actor-paterno').placeholder = 'Opcional';
+                document.getElementById('actor-materno').placeholder = 'Opcional';
+            } else {
+                lblSentido.textContent = 'Trabajador vs. Dependencia';
+                hintSentido.innerHTML = 'El <strong>trabajador</strong> es la parte actora y la <strong>dependencia</strong> la demandada.';
+                tituloActora.textContent = '1. Parte Actora (Trabajador / Promovente)';
+                tituloDemandada.textContent = '2. Parte Demandada (Titular / Dependencia / Entidad)';
+                wrapCatalogo.classList.remove('hidden');
+                wrapTrabajador.classList.add('hidden');
+                inputActorNombre.placeholder = 'Ej. JUAN CARLOS';
+                document.getElementById('actor-paterno').placeholder = 'Ej. HERNÁNDEZ';
+                document.getElementById('actor-materno').placeholder = 'Ej. LÓPEZ';
+            }
+        }
+
+        // Cambiar el sentido manualmente también sincroniza el contenido
+        toggleSentido.addEventListener('change', () => {
+            actualizarSentidoProcesal();
+            limpiarError('demandado-trabajador');
+            limpiarError('demandado-catalogo');
+            if (toggleSentido.checked && selPromocion.value === 'DEMANDA_INICIAL' && selContenido.value !== 'AUTORIZACIÓN DE CESE') {
+                selContenido.value = 'AUTORIZACIÓN DE CESE';
+            } else if (!toggleSentido.checked && selContenido.value === 'AUTORIZACIÓN DE CESE') {
+                selContenido.value = 'ESCRITO INICIAL DE DEMANDA';
+            }
+        });
+
+        // Al elegir AUTORIZACIÓN DE CESE en el contenido, el sentido cambia solo a Dependencia vs. Trabajador
+        selContenido.addEventListener('change', () => {
+            const esCese = selContenido.value === 'AUTORIZACIÓN DE CESE';
+            if (toggleSentido.checked !== esCese) {
+                toggleSentido.checked = esCese;
+                actualizarSentidoProcesal();
+            }
+        });
 
         selMateria.addEventListener('change', () => {
             const materia = selMateria.value;
@@ -821,6 +914,9 @@
                 badgeFlujo.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
                 // Autoseleccionar contenido sugerido
                 document.getElementById('contenido-catalogo').value = 'ESCRITO INICIAL DE DEMANDA';
+                // Nueva promoción: el sentido vuelve a Trabajador vs. Dependencia
+                toggleSentido.checked = false;
+                actualizarSentidoProcesal();
             } else if (flujo === 'NUEVO_SIMPLE') {
                 flujoNuevoSimple.classList.remove('hidden');
                 badgeFlujo.textContent = 'Flujo A • Apertura de Registro';
@@ -850,11 +946,16 @@
                 lbl.textContent = 'CONVENIO CONCILIADOR';
                 lbl.classList.add('text-tfca-greenDark');
                 document.getElementById('contenido-catalogo').value = 'CONVENIO CONCILIATORIO PARA RATIFICACIÓN';
+                // El convenio no es cese: el sentido vuelve a Trabajador vs. Dependencia
+                toggleSentido.checked = false;
+                actualizarSentidoProcesal();
             } else {
                 lbl.textContent = 'JUICIO DIRECTO';
                 lbl.classList.remove('text-tfca-greenDark');
                 if (selPromocion.value === 'DEMANDA_INICIAL') {
                     document.getElementById('contenido-catalogo').value = 'ESCRITO INICIAL DE DEMANDA';
+                    toggleSentido.checked = false;
+                    actualizarSentidoProcesal();
                 }
             }
         }
@@ -913,6 +1014,19 @@
                 return;
             }
 
+            // Caso 1b (RN-04 actualizada): Demanda inicial en Juicio Directo -> Turno inicial automático a 0 - ARCHIVO
+            if (promoId === 'DEMANDA_INICIAL' && !esConvenio) {
+                const archivo = CATALOGO_AREAS_TURNO.find(a => a.id === '0');
+                const opt = document.createElement('option');
+                opt.value = archivo.id;
+                opt.textContent = archivo.label;
+                selTurno.appendChild(opt);
+                selTurno.value = '0';
+                badgeSugerido.textContent = 'Turno inicial automático (Archivo)';
+                badgeSugerido.classList.remove('hidden');
+                return;
+            }
+
             // Caso 2: Trámite Subsecuente -> Ingresa primero a Oficialía de Partes antes de turnar a Sala vía Buzón CORE-00
             const selectedOpt = selPromocion.options[selPromocion.selectedIndex];
             const flujoActual = selectedOpt ? selectedOpt.dataset.flujo : '';
@@ -940,7 +1054,9 @@
                 if (materia === 'DIVERSOS') {
                     return area.tipo === 'ADMIN' || area.tipo === 'DIRECCION' || area.tipo === 'APOYO';
                 }
-                return area.tipo !== 'OFICIALIA';
+                // 0 - ARCHIVO solo se asigna automáticamente en Demanda Inicial (Caso 1b);
+                // nunca se ofrece como opción manual, para no turnar por error al archivo.
+                return area.tipo !== 'OFICIALIA' && area.tipo !== 'ARCHIVO';
             });
 
             // Aplicar filtro de búsqueda textual si existe
@@ -1070,7 +1186,7 @@
         }
 
         function limpiarTodosLosErrores() {
-            ['fecha-escrito', 'materia-procesal', 'tipo-promocion', 'actor-nombre', 'actor-paterno', 'actor-materno', 'demandado-catalogo', 'num-expediente', 'anio-expediente', 'promovio', 'turno-a', 'contenido-catalogo'].forEach(limpiarError);
+            ['fecha-escrito', 'materia-procesal', 'tipo-promocion', 'actor-nombre', 'actor-paterno', 'actor-materno', 'demandado-catalogo', 'demandado-trabajador', 'num-expediente', 'anio-expediente', 'promovio', 'turno-a', 'contenido-catalogo'].forEach(limpiarError);
             document.getElementById('err-privacidad').classList.add('hidden');
             document.getElementById('box-privacidad').classList.remove('border-red-500', 'bg-red-50/40');
             document.getElementById('global-alert').classList.add('hidden');
@@ -1105,21 +1221,34 @@
             const flujo = selectedOpt ? selectedOpt.dataset.flujo : '';
 
             if (flujo === 'NUEVO') {
-                if (!document.getElementById('actor-nombre').value.trim()) {
-                    mostrarError('actor-nombre', 'Capture el nombre del actor.');
-                    valido = false;
-                }
-                if (!document.getElementById('actor-paterno').value.trim()) {
-                    mostrarError('actor-paterno', 'Capture el apellido paterno.');
-                    valido = false;
-                }
-                if (!document.getElementById('actor-materno').value.trim()) {
-                    mostrarError('actor-materno', 'Capture el apellido materno.');
-                    valido = false;
-                }
-                if (!document.getElementById('demandado-catalogo').value) {
-                    mostrarError('demandado-catalogo', 'Seleccione la dependencia o entidad demandada.');
-                    valido = false;
+                if (toggleSentido.checked) {
+                    // Sentido Dependencia vs. Trabajador (Cese): la actora es la dependencia
+                    // (nombre libre, sin apellidos obligatorios) y el demandado es el trabajador.
+                    if (!document.getElementById('actor-nombre').value.trim()) {
+                        mostrarError('actor-nombre', 'Capture el nombre de la dependencia actora.');
+                        valido = false;
+                    }
+                    if (!document.getElementById('demandado-trabajador').value.trim()) {
+                        mostrarError('demandado-trabajador', 'Capture el nombre completo del trabajador demandado.');
+                        valido = false;
+                    }
+                } else {
+                    if (!document.getElementById('actor-nombre').value.trim()) {
+                        mostrarError('actor-nombre', 'Capture el nombre del actor.');
+                        valido = false;
+                    }
+                    if (!document.getElementById('actor-paterno').value.trim()) {
+                        mostrarError('actor-paterno', 'Capture el apellido paterno.');
+                        valido = false;
+                    }
+                    if (!document.getElementById('actor-materno').value.trim()) {
+                        mostrarError('actor-materno', 'Capture el apellido materno.');
+                        valido = false;
+                    }
+                    if (!document.getElementById('demandado-catalogo').value) {
+                        mostrarError('demandado-catalogo', 'Seleccione la dependencia o entidad demandada.');
+                        valido = false;
+                    }
                 }
             } else if (flujo === 'SUBSECUENTE') {
                 if (!inputExp.value.trim()) {
@@ -1188,9 +1317,16 @@
             if (flujo === 'NUEVO') {
                 const actor = `${document.getElementById('actor-nombre').value} ${document.getElementById('actor-paterno').value} ${document.getElementById('actor-materno').value}`.trim().toUpperCase();
                 const demandado = document.getElementById('demandado-catalogo').value;
-                const mod = toggleConvenio.checked ? 'CONVENIO CONCILIADOR' : 'JUICIO DIRECTO';
-                detalleExpediente = `DEMANDA INICIAL (${mod})`;
-                partesTexto = `ACTOR: ${actor}\nDEMANDADO: ${demandado}`;
+                if (toggleSentido.checked) {
+                    // Sentido Dependencia vs. Trabajador (Cese): roles invertidos en el acuse
+                    const trabajador = document.getElementById('demandado-trabajador').value.trim().toUpperCase();
+                    detalleExpediente = 'DEMANDA INICIAL (AUTORIZACIÓN DE CESE)';
+                    partesTexto = `ACTOR (DEPENDENCIA): ${actor}\nDEMANDADO (TRABAJADOR): ${trabajador}`;
+                } else {
+                    const mod = toggleConvenio.checked ? 'CONVENIO CONCILIADOR' : 'JUICIO DIRECTO';
+                    detalleExpediente = `DEMANDA INICIAL (${mod})`;
+                    partesTexto = `ACTOR: ${actor}\nDEMANDADO: ${demandado}`;
+                }
             } else if (flujo === 'SUBSECUENTE') {
                 const claveSub = `${inputExp.value}-${inputAnio.value}`;
                 const expData = EXPEDIENTES_MOCK[claveSub];
@@ -1233,7 +1369,10 @@
             document.getElementById('actor-paterno').value = '';
             document.getElementById('actor-materno').value = '';
             document.getElementById('demandado-catalogo').value = '';
+            document.getElementById('demandado-trabajador').value = '';
             document.getElementById('contenido-catalogo').value = '';
+            toggleSentido.checked = false;
+            actualizarSentidoProcesal();
             document.getElementById('anexos').value = '';
             document.getElementById('observaciones').value = '';
             document.getElementById('fojas-totales').value = '1';
@@ -1300,6 +1439,7 @@
             selPromocion.disabled = true;
             selPromocion.innerHTML = '<option value="">Seleccione primero materia...</option>';
             ocultarSeccionDinamica();
+            actualizarSentidoProcesal();
             actualizarOpcionesPromovio('', '');
             actualizarOpcionesTurno('', '', false);
             document.getElementById('tarjeta-expediente').classList.add('hidden');
